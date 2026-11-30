@@ -5,8 +5,8 @@
 // the one piece of Places data Google allows us to keep.
 import { GoogleAuth } from "google-auth-library";
 
-const SHEET_ID = process.env.SHEET_ID;
-const API_KEY = process.env.PLACES_API_KEY;
+const SHEET_ID = (process.env.SHEET_ID || "").trim();
+const API_KEY = (process.env.PLACES_API_KEY || "").trim();
 const TAB = "Leads";
 if (!SHEET_ID || !API_KEY) throw new Error("SHEET_ID and PLACES_API_KEY are required");
 
