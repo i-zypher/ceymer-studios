@@ -1,0 +1,8 @@
+{
+  "name": "ceymer-lead-links",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "google-auth-library": "^9.15.0" }
+}
