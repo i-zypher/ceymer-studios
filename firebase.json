@@ -23,12 +23,37 @@
         "source": "/r/:code",
         "destination": "/local",
         "type": 302
+      },
+      {
+        "source": "/c/nate",
+        "destination": "/card/nate/",
+        "type": 302
+      },
+      {
+        "source": "/c/jesse",
+        "destination": "/card/jesse/",
+        "type": 302
       }
     ],
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.vcf",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/vcard; charset=utf-8"
+          },
+          {
+            "key": "Content-Disposition",
+            "value": "inline"
+          }
+        ]
+      }
     ]
   }
 }
