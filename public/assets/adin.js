@@ -31,7 +31,7 @@
     },
     prices: {
       label: "How much does it cost?",
-      text: "Websites start at $799, and a 5-page site is $1,499. The Tap & Review Kit is $129, counter cards are $50 or 2 for $90, and the Get Found Bundle with a Google profile tune-up is $329. Tech support is $60 an hour, training is $75, and seniors get half off the first hour. Smart home setup is $149 for up to 4 devices. Custom apps are quoted per project. Everything's on the Services page with buy buttons.",
+      text: "Our Local Website Plan is $149 to set up and $59 a month, built with you in person. If you'd rather own your site outright, a one-page site is $699 and a 5-page site is $1,199. The Tap & Review Kit is $89, counter cards are $30 or 2 for $50, and the Get Found Bundle with a Google profile tune-up is $279. Tech support is $40 an hour, training is $60, and seniors 55+ get 25% off the first hour. Smart home setup is $149 for up to 4 devices. Custom apps are quoted per project. Everything's on the Services page with buy buttons.",
       chips: ['visit', 'services', 'contact']
     },
     visit: {
