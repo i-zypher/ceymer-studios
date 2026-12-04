@@ -1,0 +1,10 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Estes Harris;Leah;;;
+FN:Leah Estes Harris
+ORG:T-Mobile
+TITLE:Mobile Expert
+TEL;TYPE=CELL,VOICE:+1-412-451-4392
+EMAIL;TYPE=WORK:leah.estesharris1@t-mobile.com
+ADR;TYPE=WORK:;;330 Amity St;Homestead;PA;15120;USA
+END:VCARD

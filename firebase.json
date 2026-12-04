@@ -33,6 +33,11 @@
         "source": "/c/jesse",
         "destination": "/card/jesse/",
         "type": 302
+      },
+      {
+        "source": "/c/leah",
+        "destination": "/card/leah/",
+        "type": 302
       }
     ],
     "ignore": [
