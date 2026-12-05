@@ -1,0 +1,10 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Miller;Corey;;;
+FN:Corey Miller
+ORG:T-Mobile
+TITLE:Mobile Expert
+TEL;TYPE=WORK,VOICE:+1-412-462-8800
+EMAIL;TYPE=WORK:corey.miller99@t-mobile.com
+ADR;TYPE=WORK:;;330 Amity St;Homestead;PA;15120;USA
+END:VCARD
