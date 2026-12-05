@@ -43,6 +43,11 @@
         "source": "/c/corey",
         "destination": "/card/corey/",
         "type": 302
+      },
+      {
+        "source": "/c/teni",
+        "destination": "/card/teni/",
+        "type": 302
       }
     ],
     "ignore": [
