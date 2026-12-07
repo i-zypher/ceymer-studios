@@ -87,7 +87,7 @@ import { BATCHES } from './batch.js';
 
 const fb = initializeApp(firebaseConfig);
 const auth = getAuth(fb);
-const db = getFirestore(fb);
+const db = getFirestore(fb, 'ceymerqrlinks');
 const $ = id => document.getElementById(id);
 const show = (...ids) => ['login','app','editor'].forEach(s => $(s).classList.toggle('hidden', !ids.includes(s)));
 

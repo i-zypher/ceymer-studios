@@ -217,7 +217,7 @@ app.get(['/healthz', '/api/healthz'], (_req, res) => res.send('ok'));
    /card-not-ready. Only https targets are ever redirected to.
    ========================================================== */
 initializeApp({ projectId: process.env.GOOGLE_CLOUD_PROJECT || 'ceymer-studios-site' });
-const db = getFirestore();
+const db = getFirestore('ceymerqrlinks');   // named Firestore database
 const CODE_RE = /^[A-Z2-9]{4,8}$/;
 
 app.get('/t/:code', async (req, res) => {

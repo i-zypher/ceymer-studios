@@ -3,8 +3,8 @@
 // (or Firebase console > Project settings > Your apps > Web app > Config).
 // These values are public by design; the database rules are what keep data safe.
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
+  apiKey: "AIzaSyABxawUsH37xxZpwN3k3HXgwmI4LByHiG8",
   authDomain: "ceymer-studios-site.firebaseapp.com",
   projectId: "ceymer-studios-site",
-  appId: "PASTE_APP_ID"
+  appId: "1:282094196661:web:a8f7127eeae92d14c22bfc"
 };

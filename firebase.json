@@ -93,7 +93,10 @@
       }
     ]
   },
-  "firestore": {
-    "rules": "firestore.rules"
-  }
+  "firestore": [
+    {
+      "database": "ceymerqrlinks",
+      "rules": "firestore.rules"
+    }
+  ]
 }
