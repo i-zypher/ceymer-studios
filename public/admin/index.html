@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tap Codes · Ceymer Studios Admin</title>
+<style>
+  :root { --bg:#0b0b0b; --card:#161616; --line:#2a2a2a; --gold:#FFB612; --text:#f5f5f5; --muted:#a3a3a3; --ok:#3a9a57; --off:#d84b3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:900px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:22px; margin:0; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; }
+  .studio { color:var(--gold); letter-spacing:.2em; font-size:11px; font-weight:700; text-transform:uppercase; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; }
+  input, textarea { width:100%; padding:12px; border-radius:10px; border:1px solid #333; background:#0f0f0f; color:var(--text); font-size:16px; }
+  button { padding:12px 16px; border-radius:10px; border:1px solid #333; background:#1f1f1f; color:var(--text); font-weight:600; font-size:15px; cursor:pointer; }
+  button.primary { background:var(--gold); color:#0b0b0b; border-color:var(--gold); }
+  button.link { background:none; border:none; color:var(--muted); padding:8px 0; font-weight:400; text-decoration:underline; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .msg { margin-top:12px; font-size:14px; min-height:20px; }
+  .err { color:#ff8a7a; } .good { color:#7fd69a; }
+  .list { margin-top:16px; display:grid; gap:8px; }
+  .item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--card); cursor:pointer; }
+  .item:hover { border-color:#444; }
+  .code { font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:700; letter-spacing:.08em; font-size:17px; }
+  .biz { color:var(--muted); font-size:14px; margin-top:2px; }
+  .pill { font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid #333; white-space:nowrap; }
+  .pill.on { color:#7fd69a; border-color:#2f6b43; } .pill.free { color:var(--muted); } .pill.off { color:#ff8a7a; border-color:#6b2f2f; }
+  .hidden { display:none; }
+  .check { display:flex; align-items:center; gap:8px; margin-top:14px; color:var(--muted); font-size:14px; }
+  .check input { width:auto; }
+  .meta { color:var(--muted); font-size:13px; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><div class="studio">Ceymer Studios</div><h1>Tap Codes</h1></div>
+    <button id="signout" class="hidden">Sign out</button>
+  </div>
+
+  <!-- Sign in -->
+  <section id="login" class="card hidden">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <div class="row"><button id="signin" class="primary">Sign in</button><button id="forgot" class="link">Forgot password</button></div>
+    <div id="loginMsg" class="msg"></div>
+  </section>
+
+  <!-- Code list -->
+  <section id="app" class="hidden">
+    <input id="search" placeholder="Search by code or business">
+    <div id="list" class="list"></div>
+  </section>
+
+  <!-- Edit one code -->
+  <section id="editor" class="card hidden">
+    <div class="code" id="edCode"></div>
+    <div class="meta" id="edMeta"></div>
+    <label for="edBiz">Business name</label>
+    <input id="edBiz" placeholder="e.g. Joe's Pizza, Clairton">
+    <label for="edTarget">Link the card opens (must start with https://)</label>
+    <input id="edTarget" type="url" placeholder="https://g.page/r/.../review">
+    <label for="edNote">Notes (private)</label>
+    <textarea id="edNote" rows="2" placeholder="Paid via Stripe, card on counter, etc."></textarea>
+    <label class="check"><input id="edActive" type="checkbox" checked> Card is active</label>
+    <div class="row">
+      <button id="save" class="primary">Save</button>
+      <button id="test">Test the link</button>
+      <button id="back">Back</button>
+    </div>
+    <div id="edMsg" class="msg"></div>
+  </section>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, getDocs, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { firebaseConfig } from './firebase-config.js';
+import { BATCHES } from './batch.js';
+
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const db = getFirestore(fb);
+const $ = id => document.getElementById(id);
+const show = (...ids) => ['login','app','editor'].forEach(s => $(s).classList.toggle('hidden', !ids.includes(s)));
+
+let rows = [];      // { code, business, target, note, active, scans, lastScan, batch }
+let current = null;
+
+onAuthStateChanged(auth, user => {
+  $('signout').classList.toggle('hidden', !user);
+  if (user) { show('app'); load(); } else { show('login'); }
+});
+
+$('signin').onclick = async () => {
+  $('loginMsg').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value); }
+  catch { $('loginMsg').className = 'msg err'; $('loginMsg').textContent = 'That email and password didn’t match.'; }
+};
+$('password').addEventListener('keydown', e => { if (e.key === 'Enter') $('signin').click(); });
+$('forgot').onclick = async () => {
+  const email = $('email').value.trim();
+  if (!email) { $('loginMsg').className = 'msg err'; $('loginMsg').textContent = 'Type your email first.'; return; }
+  try { await sendPasswordResetEmail(auth, email); } catch {}
+  $('loginMsg').className = 'msg good'; $('loginMsg').textContent = 'If that account exists, a reset email is on its way.';
+};
+$('signout').onclick = () => signOut(auth);
+
+async function load() {
+  $('list').innerHTML = '<div class="meta">Loading…</div>';
+  const saved = {};
+  try {
+    (await getDocs(collection(db, 'tapcodes'))).forEach(d => saved[d.id] = d.data());
+  } catch (e) {
+    $('list').innerHTML = '<div class="msg err">This account can’t see tap codes. Ask Nate to check the admin list.</div>';
+    return;
+  }
+  const map = new Map();
+  BATCHES.forEach(b => b.codes.forEach(c => map.set(c, { code: c, batch: b.name })));
+  Object.keys(saved).forEach(c => map.set(c, { ...(map.get(c) || { code: c, batch: '' }), ...saved[c], code: c }));
+  rows = [...map.values()];
+  render();
+}
+
+function status(r) {
+  if (!r.target) return ['free', 'Not set up'];
+  if (r.active === false) return ['off', 'Turned off'];
+  return ['on', 'Live'];
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+
+function render() {
+  const q = $('search').value.trim().toLowerCase();
+  const list = rows
+    .filter(r => !q || r.code.toLowerCase().includes(q) || (r.business || '').toLowerCase().includes(q))
+    .sort((a, b) => (!!b.target - !!a.target) || a.code.localeCompare(b.code));
+  $('list').innerHTML = list.map(r => {
+    const [cls, label] = status(r);
+    return `<div class="item" data-code="${esc(r.code)}"><div><div class="code">${esc(r.code)}</div><div class="biz">${esc(r.business || 'Unassigned')}${r.scans ? ' · ' + r.scans + ' scans' : ''}</div></div><span class="pill ${cls}">${label}</span></div>`;
+  }).join('') || '<div class="meta">No codes match.</div>';
+  $('list').querySelectorAll('.item').forEach(el => el.onclick = () => edit(el.dataset.code));
+}
+$('search').oninput = render;
+
+function edit(code) {
+  current = rows.find(r => r.code === code);
+  $('edCode').textContent = code;
+  const last = current.lastScan?.toDate ? current.lastScan.toDate().toLocaleString() : 'never';
+  $('edMeta').textContent = `ceymer-studios.com/t/${code} · ${current.scans || 0} scans · last scan ${last}`;
+  $('edBiz').value = current.business || '';
+  $('edTarget').value = current.target || '';
+  $('edNote').value = current.note || '';
+  $('edActive').checked = current.active !== false;
+  $('edMsg').textContent = '';
+  show('editor');
+}
+
+$('save').onclick = async () => {
+  const target = $('edTarget').value.trim();
+  if (target && !/^https:\/\/\S+$/i.test(target)) {
+    $('edMsg').className = 'msg err'; $('edMsg').textContent = 'The link must start with https:// and have no spaces.'; return;
+  }
+  const data = {
+    business: $('edBiz').value.trim(),
+    target,
+    note: $('edNote').value.trim(),
+    active: $('edActive').checked,
+    updatedAt: serverTimestamp(),
+    updatedBy: auth.currentUser.email
+  };
+  try {
+    await setDoc(doc(db, 'tapcodes', current.code), data, { merge: true });
+    Object.assign(current, data);
+    $('edMsg').className = 'msg good'; $('edMsg').textContent = 'Saved. The card works right away.';
+  } catch {
+    $('edMsg').className = 'msg err'; $('edMsg').textContent = 'Couldn’t save. Check your connection and try again.';
+  }
+};
+$('test').onclick = () => window.open(`/t/${current.code}`, '_blank', 'noopener');
+$('back').onclick = () => { show('app'); render(); };
+</script>
+</body>
+</html>

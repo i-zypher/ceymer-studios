@@ -12,6 +12,8 @@
 import express from 'express';
 import cors from 'cors';
 import Anthropic from '@anthropic-ai/sdk';
+import { initializeApp } from 'firebase-admin/app';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 
 const MODEL  = process.env.CLAUDE_MODEL  || 'claude-sonnet-5-5';
 const EFFORT = process.env.CLAUDE_EFFORT || 'low';   // low | medium | high
@@ -206,6 +208,38 @@ app.post(['/chat', '/api/chat'], async (req, res) => {
 });
 
 app.get(['/healthz', '/api/healthz'], (_req, res) => res.send('ok'));
+
+/* ==========================================================
+   Tap codes: ceymer-studios.com/t/<CODE>
+   Pre-printed QR/NFC cards. Firebase Hosting rewrites /t/** here.
+   Each code is a Firestore doc tapcodes/<CODE> = { target, business, ... },
+   set from the admin page (/admin). Unassigned or unknown codes go to
+   /card-not-ready. Only https targets are ever redirected to.
+   ========================================================== */
+initializeApp({ projectId: process.env.GOOGLE_CLOUD_PROJECT || 'ceymer-studios-site' });
+const db = getFirestore();
+const CODE_RE = /^[A-Z2-9]{4,8}$/;
+
+app.get('/t/:code', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const code = String(req.params.code || '').toUpperCase();
+  if (!CODE_RE.test(code)) return res.redirect(302, '/card-not-ready');
+  try {
+    const ref = db.collection('tapcodes').doc(code);
+    const snap = await ref.get();
+    const target = snap.exists ? snap.get('target') : null;
+    if (!target || !/^https:\/\//i.test(target) || snap.get('active') === false) {
+      return res.redirect(302, '/card-not-ready');
+    }
+    /* count the scan without making the visitor wait */
+    ref.update({ scans: FieldValue.increment(1), lastScan: FieldValue.serverTimestamp() })
+       .catch(err => console.error('tap count error:', err?.message || err));
+    return res.redirect(302, target);
+  } catch (err) {
+    console.error('tap lookup error:', err?.message || err);
+    return res.redirect(302, '/card-not-ready');
+  }
+});
 
 const port = process.env.PORT || 8080;
 app.listen(port, () => console.log(`ceymer-chat (${MODEL}, effort=${EFFORT}) listening on ${port}`));

@@ -1,0 +1,21 @@
+rules_version = '2';
+// Only the two Ceymer Studios admin accounts can read or change tap codes.
+// The /t/ redirect reads codes on the server with admin access, so the
+// public never needs (or gets) direct database access.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email.lower() in [
+          'corey@ceymer-studios.com',
+          'jesse.p@ceymer-studios.com'
+        ];
+    }
+    match /tapcodes/{code} {
+      allow read, write: if isAdmin();
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
