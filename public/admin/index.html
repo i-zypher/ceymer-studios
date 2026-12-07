@@ -33,6 +33,9 @@
   .check { display:flex; align-items:center; gap:8px; margin-top:14px; color:var(--muted); font-size:14px; }
   .check input { width:auto; }
   .meta { color:var(--muted); font-size:13px; margin-top:10px; }
+  .qrbox { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  .qrbox img { background:#fff; border-radius:10px; padding:6px; }
+  a.btn { display:inline-block; padding:12px 16px; border-radius:10px; border:1px solid #333; background:#1f1f1f; color:var(--text); font-weight:600; font-size:15px; text-decoration:none; }
 </style>
 </head>
 <body>
@@ -62,6 +65,13 @@
   <section id="editor" class="card hidden">
     <div class="code" id="edCode"></div>
     <div class="meta" id="edMeta"></div>
+    <div class="qrbox">
+      <img id="edQr" alt="QR code for this card" width="160" height="160">
+      <div class="row" style="margin-top:0">
+        <a id="dlPng" class="btn" download>Download QR (PNG)</a>
+        <a id="dlSvg" class="btn" download>Print version (SVG)</a>
+      </div>
+    </div>
     <label for="edBiz">Business name</label>
     <input id="edBiz" placeholder="e.g. Joe's Pizza, Clairton">
     <label for="edTarget">Link the card opens (must start with https://)</label>
@@ -158,6 +168,10 @@ function edit(code) {
   $('edTarget').value = current.target || '';
   $('edNote').value = current.note || '';
   $('edActive').checked = current.active !== false;
+  const slug = (current.business || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'card';
+  $('edQr').src = `/admin/qr/${code}.png`;
+  $('dlPng').href = `/admin/qr/${code}.png`; $('dlPng').download = `${slug}-qr-${code}.png`;
+  $('dlSvg').href = `/admin/qr/${code}.svg`; $('dlSvg').download = `${slug}-qr-${code}.svg`;
   $('edMsg').textContent = '';
   show('editor');
 }
