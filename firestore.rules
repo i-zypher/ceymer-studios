@@ -4,11 +4,13 @@ rules_version = '2';
 // public never needs (or gets) direct database access.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Locked to the two exact Firebase Auth accounts (Nate and Jesse), not just
+    // email addresses, so a look-alike account can never get in.
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email.lower() in [
-          'corey@ceymer-studios.com',
-          'jesse.p@ceymer-studios.com'
+        && request.auth.uid in [
+          'n6GVyWa8JXbkzlkZfdSPcjGizZq1',
+          'CL5jGugy6lgF1IMgsmwveaCElRi2'
         ];
     }
     match /tapcodes/{code} {
