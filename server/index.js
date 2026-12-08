@@ -20,6 +20,20 @@ const EFFORT = process.env.CLAUDE_EFFORT || 'low';   // low | medium | high
 
 const app = express();
 app.set('trust proxy', true);              // Cloud Run / Hosting set X-Forwarded-For
+app.disable('x-powered-by');               // don't advertise the framework
+
+/* Real client IP for rate limiting. The left-most X-Forwarded-For entries can
+   be typed by the visitor, so use the right-most PUBLIC address, which is the
+   one Google's front end added for the actual connection. */
+const PRIVATE_IP = /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|f[cd][0-9a-f]{2}:|fe80:)/i;
+function clientIp(req) {
+  const chain = String(req.headers['x-forwarded-for'] || '')
+    .split(',').map(s => s.trim()).filter(Boolean);
+  for (let i = chain.length - 1; i >= 0; i--) {
+    if (!PRIVATE_IP.test(chain[i])) return chain[i];
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
 app.use(express.json({ limit: '32kb' }));
 
 /* CORS: only the portfolio site (and localhost for dev) */
@@ -157,7 +171,7 @@ app.post(['/chat', '/api/chat'], async (req, res) => {
     if (!message || typeof message !== 'string' || !message.trim() || message.length > 1000) {
       return res.status(400).json({ error: 'bad request' });
     }
-    if (rateLimited(req.ip || 'unknown')) {
+    if (rateLimited(clientIp(req))) {
       return res.json({ reply: "Whew, that's a lot of questions! Give me a few minutes to catch my breath — or email corey@ceymer-studios.com anytime." });
     }
 
@@ -194,7 +208,7 @@ app.post(['/chat', '/api/chat'], async (req, res) => {
       reply,
       stopReason: response.stop_reason,
       usage: response.usage,
-      ip: req.ip || 'unknown',
+      ip: clientIp(req),
       userAgent: String(req.headers['user-agent'] || '').slice(0, 200)
     }));
 
@@ -240,6 +254,9 @@ app.get('/t/:code', async (req, res) => {
     return res.redirect(302, '/card-not-ready');
   }
 });
+
+/* Anything else under /t/ (extra slashes, encoded paths) goes to the same page */
+app.get('/t/*', (_req, res) => { res.set('Cache-Control', 'no-store'); res.redirect(302, '/card-not-ready'); });
 
 const port = process.env.PORT || 8080;
 app.listen(port, () => console.log(`ceymer-chat (${MODEL}, effort=${EFFORT}) listening on ${port}`));
