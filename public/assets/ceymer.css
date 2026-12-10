@@ -314,7 +314,7 @@ footer.site-foot .wrap {
 footer.site-foot a { color: var(--ink-dim); }
 
 /* ---------- scroll reveal ---------- */
-.reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.65s ease, transform 0.65s cubic-bezier(.22,1,.36,1); }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s cubic-bezier(.22,1,.36,1) var(--rd, 0s), transform 0.7s cubic-bezier(.22,1,.36,1) var(--rd, 0s); }
 .reveal.in { opacity: 1; transform: none; }
 
 /* ---------- ADIN companion ---------- */
@@ -601,3 +601,32 @@ figcaption, footer.site-foot .wrap { font-size: 0.85rem; }
 
 /* ADIN bubble: fade only (no movement) to keep repaints small */
 #adin-bubble { translate: none; transition: opacity 0.25s; }
+
+/* ---------- smooth scroll (Lenis) ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+.d-hero { will-change: opacity, translate, filter; }
+
+/* ---------- stacked sections: each one slides up over the last ----------
+   Only switched on by motion.js (adds .stack-on), so with no script or
+   with reduced motion the page stays a normal scrolling page. */
+.stack-on > .d-hero, .stack-on > .d-section { position: sticky; top: var(--st, 0px); }
+.stack-on > .d-section {
+  margin-top: 1.5rem;
+  padding: clamp(3rem, 6vw, 4.75rem) clamp(1.2rem, 4vw, 3rem);
+  background: var(--paper-2);
+  border: 1px solid #262A30; border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -24px 60px rgba(0,0,0,0.45);
+  transform: scale(var(--sc, 1)); transform-origin: 50% 0;
+}
+.stack-on > .d-section:last-child { border-bottom: 1px solid #262A30; border-radius: 28px; margin-bottom: 3rem; }
+.stack-on > .d-section::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: #000; opacity: var(--dim, 0); pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-on > .d-hero, .stack-on > .d-section { position: relative; top: auto; transform: none; }
+}
