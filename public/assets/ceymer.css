@@ -630,3 +630,8 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .stack-on > .d-hero, .stack-on > .d-section { position: relative; top: auto; transform: none; }
 }
+
+/* ---------- AI Front Desk feature + four-item why grid ---------- */
+.d-svc-feature { grid-column: 1 / -1; background: #1F1B12; border-color: #E9B23A; }
+.d-svc-feature p { max-width: 46rem; }
+.d-why { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }

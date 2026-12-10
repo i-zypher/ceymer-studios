@@ -21,14 +21,17 @@
   var groups = [
     '.d-head', '.d-svc-item', '.d-card', '.d-why > *', '.d-about-logo',
     '.d-about-copy > *', '.d-team-card', '.d-ask', '.d-release',
-    '.d-contact-box', '.d-player-load'
+    '.d-contact-box', '.d-player-load',
+    /* full-width pages such as /local */
+    '.sec-head', '.group-title', '.card', '.step', '.feat-card',
+    '.honest .wrap > *', '.about .wrap > *', '.faq details', '.contact .wrap > *'
   ];
   var targets = [];
   var vh = window.innerHeight;
   groups.forEach(function (sel) {
     var seen = new Map();
     document.querySelectorAll(sel).forEach(function (el) {
-      if (el.closest('.d-hero') || el.classList.contains('reveal')) return;
+      if (el.closest('.d-hero, [data-stack] > .hero') || el.classList.contains('reveal')) return;
       if (el.getBoundingClientRect().top < vh * 0.9) return; /* already on screen: leave it */
       var parent = el.parentElement;
       var i = seen.get(parent) || 0;
@@ -47,6 +50,19 @@
       });
     }, { rootMargin: '0px 0px -12% 0px' });
     targets.forEach(function (el) { io.observe(el); });
+    /* A jump (anchor link, Home/End key) can skip right past a block, so
+       anything already above the screen is shown too. */
+    var sweep = function () {
+      targets = targets.filter(function (el) {
+        if (el.classList.contains('in')) return false;
+        if (el.getBoundingClientRect().top < 0) { el.classList.add('in'); io.unobserve(el); return false; }
+        return true;
+      });
+    };
+    var sweepTick = false;
+    var onSweep = function () { if (targets.length && !sweepTick) { sweepTick = true; requestAnimationFrame(function () { sweepTick = false; sweep(); }); } };
+    if (lenis) lenis.on('scroll', onSweep); else window.addEventListener('scroll', onSweep, { passive: true });
+    window.addEventListener('load', sweep);
   } else {
     targets.forEach(function (el) { el.classList.add('in'); });
   }
@@ -55,10 +71,10 @@
         while the next one slides up over it; the covered card eases back
         and darkens a little. A section taller than the screen sticks only
         once its bottom edge is in view, so none of it gets hidden. */
-  var stack = document.querySelector('.stack');
-  var cards = stack ? Array.prototype.slice.call(stack.querySelectorAll(':scope > .d-hero, :scope > .d-section')) : [];
+  var stack = document.querySelector('.stack, [data-stack]');
+  var cards = stack ? Array.prototype.slice.call(stack.querySelectorAll(':scope > .d-hero, :scope > .d-section, :scope > header.hero, :scope > section')) : [];
   var tops = [];
-  var head = document.querySelector('.site-head');
+  var head = document.querySelector('.site-head, body > .nav');
   function measure() {
     var headH = head ? head.offsetHeight : 0;
     var vh2 = window.innerHeight;
@@ -72,7 +88,7 @@
     var vh2 = window.innerHeight;
     for (var i = 1; i < cards.length - 0; i++) {
       var next = cards[i + 1];
-      if (!next || !cards[i].classList.contains('d-section')) continue;
+      if (!next) continue;
       var nt = tops[i + 1];
       var r = next.getBoundingClientRect().top;
       var p = 1 - (r - nt) / Math.max(vh2 - nt, 1);
@@ -94,7 +110,7 @@
 
   /* 4. Hero drift: as you scroll past the hero it eases back, softens
         and fades, so the next section feels like it rises over it. */
-  var hero = document.querySelector('.d-hero');
+  var hero = document.querySelector('.d-hero, [data-stack] > .hero');
   if (hero) {
     var ticking = false;
     var paint = function () {
