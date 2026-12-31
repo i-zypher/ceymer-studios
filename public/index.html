@@ -30,7 +30,7 @@
     <a class="wordmark" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;"><img src="/ceymer-logo.png" alt="" class="brand-logo" style="height:28px;width:auto" onerror="this.style.display='none'" />Ceymer Studios <span class="studio">Pittsburgh, PA</span></a>
     <nav class="site-nav">
       <a href="/local">Services</a>
-      <a href="/blog">Tech Tips</a>
+      <a href="/blog">Blog</a>
       <a href="#work">Work</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
@@ -143,6 +143,43 @@
     </div>
   </section>
 
+  <section class="d-section" id="blog">
+    <div class="d-head">
+      <h2>From the blog</h2>
+      <span>Free phone, scam safety and small business tips, in plain words.</span>
+    </div>
+    <div class="d-svc" id="blog-latest">
+      <a class="d-svc-item" data-tick href="/blog/ios-27-3-1-iphone-security-update">
+        <span class="price">New on the blog</span>
+        <h3>iOS 27.3.1 fixes an iPhone flaw Apple says may have been used in attacks</h3>
+        <p>Apple released iOS 27.3.1 on December 21 to fix three security flaws, one possibly used in targeted attacks. Here’s how to install it.</p>
+      </a>
+      <a class="d-svc-item" data-tick href="/blog/investment-app-not-in-the-app-store-or-google-play-thats-the-scam">
+        <span class="price">New on the blog</span>
+        <h3>Investment app not in the App Store or Google Play? That’s the scam</h3>
+        <p>If someone you met online wants you to install an investment app from outside the official app store, stop. Here’s how to lock down your phone.</p>
+      </a>
+      <a class="d-svc-item" data-tick href="/blog/google-messages-rcs-flaw-update-the-app">
+        <span class="price">New on the blog</span>
+        <h3>A Google Messages flaw let one message run code. Update the app</h3>
+        <p>A researcher showed a single RCS message could run code inside Google Messages with no tap. Google fixed it. Here’s how to make sure you’re updated.</p>
+      </a>
+    </div>
+    <div class="d-cta" style="margin-top:2rem">
+      <a class="btn primary" data-tick href="/blog">Read the blog</a>
+    </div>
+    <script>
+      /* Keeps these three cards on the newest posts; the ones above show if this can't load */
+      fetch('/blog/feed.xml').then(function(r){return r.ok?r.text():Promise.reject()}).then(function(x){
+        var items=new DOMParser().parseFromString(x,'text/xml').querySelectorAll('item');
+        document.querySelectorAll('#blog-latest .d-svc-item').forEach(function(c,i){
+          var it=items[i];if(!it)return;var g=function(t){return it.querySelector(t).textContent};
+          c.setAttribute('href',new URL(g('link')).pathname);c.querySelector('h3').textContent=g('title');c.querySelector('p').textContent=g('description');
+        });
+      }).catch(function(){});
+    </script>
+  </section>
+
   <section class="d-section" id="why">
     <div class="d-head">
       <h2>Your website shouldn't look like everyone else's.</h2>
@@ -222,7 +259,7 @@
 <footer class="site-foot">
   <div class="wrap">
     <span>© 2026 Ceymer Studios LLC · Jefferson Hills, Pennsylvania</span>
-    <span><a href="/local">Services</a> · <a href="https://ceymerstudios.etsy.com" target="_blank" rel="noopener">Etsy shop</a> · <a href="/corey">Corey Miller</a> · <a href="/jesse">Jesse Profota</a> · <a href="https://g.page/r/CSuOc6SNCTPQECE" target="_blank" rel="noopener">Find us on Google</a> · <a href="/r/ceymer" target="_blank" rel="noopener">Leave a review</a> · <a href="/privacy">Privacy</a></span>
+    <span><a href="/local">Services</a> · <a href="/blog">Blog</a> · <a href="https://ceymerstudios.etsy.com" target="_blank" rel="noopener">Etsy shop</a> · <a href="/corey">Corey Miller</a> · <a href="/jesse">Jesse Profota</a> · <a href="https://g.page/r/CSuOc6SNCTPQECE" target="_blank" rel="noopener">Find us on Google</a> · <a href="/r/ceymer" target="_blank" rel="noopener">Leave a review</a> · <a href="/privacy">Privacy</a></span>
   </div>
 </footer>
 
